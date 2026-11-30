@@ -1,0 +1,9 @@
+[project]
+name = "wwi-ingest"
+version = "0.1.0"
+description = "Incremental extraction and historical replay from wwi_source into the ADLS landing zone"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
