@@ -1,0 +1,5 @@
+.env
+.venv/
+_dry_run/
+__pycache__/
+.pytest_cache/
