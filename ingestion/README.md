@@ -76,7 +76,8 @@ The manifest lists every table of the run, including tables whose window was emp
 ## Known limitations
 
 - **The source keeps only the final state of each transactional row.** A row appears once, in the window of its last edit, already in its final state. An order placed on 31 December 2015 and picked on 2 January 2016 arrives in the 2016-01-08 batch, not in the initial load. Models must handle late-arriving rows.
-- **Temporal versions carry their final `ValidTo`,** even when the version ended after the run clock. Derive validity in dbt from the next version's `ValidFrom`.
+- **`ValidTo` is not extracted from temporal tables.** It changes when the next version is created, after the version has already been landed, so a landed value would be stale. Derive validity in dbt from the next version's `ValidFrom`.
+- **`Warehouse.StockItemHoldings` is not registered.** It holds only the current state, and every row was last edited on 2016-05-31, so a windowed extraction would deliver it only in the last replay week.
 - **Hard deletes are not captured.** WWI's transactional tables are not deleted from, and temporal tables keep deleted rows in their history.
 
 ## Run locally (Windows PowerShell)
@@ -128,7 +129,7 @@ Each run wakes the free serverless databases, which then use their monthly vCore
 
 ## Add a table
 
-Add a `TableSpec` to `_REGISTERED` in `ingest/config.py` with its key and an explicit column list (leave out geography columns, supplier bank account columns and `StockItems.Photo`). The next run loads it from the beginning up to the current clock.
+Add a `TableSpec` to `_REGISTERED` in `ingest/config.py` with its key and an explicit column list (leave out geography columns, supplier bank account columns, `StockItems.Photo` and `ValidTo`). The next run loads it from the beginning up to the current clock.
 
 ## Tests
 

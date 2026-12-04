@@ -24,6 +24,16 @@ D = dt.datetime
 WEEK = dt.timedelta(days=7)
 END = D(2016, 6, 3)
 
+
+@pytest.fixture(autouse=True)
+def ignore_local_env_file(monkeypatch):
+    """main() loads ingestion/.env for local runs; the tests must not pick up a developer's .env."""
+    try:
+        import dotenv
+    except ImportError:
+        return
+    monkeypatch.setattr(dotenv, "load_dotenv", lambda *args, **kwargs: False)
+
 ORDERS = TableSpec(
     schema="Sales",
     table="Orders",
@@ -266,10 +276,27 @@ def test_invalid_specs_are_rejected(kwargs, message):
 
 
 def test_select_tables():
-    assert [s.name for s in select_tables(None)] == ["Sales.Orders"]
+    assert [s.name for s in select_tables(None)] == [s.name for s in TABLES.values()]
     assert [s.name for s in select_tables(["sales.ORDERS", "Sales.Orders"])] == ["Sales.Orders"]
+    assert [s.name for s in select_tables(["Sales.Invoices", "sales.orders"])] == ["Sales.Invoices", "Sales.Orders"]
     with pytest.raises(ValueError, match="Unknown table"):
         select_tables(["Sales.Nope"])
+
+
+def test_registry_covers_the_kpi_tables_and_keeps_the_exclusions():
+    assert {s.name for s in TABLES.values()} == {
+        "Sales.Orders", "Sales.OrderLines", "Sales.Invoices", "Sales.InvoiceLines", "Sales.CustomerTransactions",
+        "Purchasing.PurchaseOrders", "Purchasing.PurchaseOrderLines", "Purchasing.SupplierTransactions",
+        "Warehouse.StockItemTransactions", "Warehouse.StockItemStockGroups",
+        "Warehouse.StockItems", "Warehouse.StockGroups", "Purchasing.Suppliers", "Sales.Customers",
+        "Sales.CustomerCategories", "Application.TransactionTypes",
+    }
+    bronze = [s.bronze_table for s in TABLES.values()]
+    assert len(bronze) == len(set(bronze))
+    for spec in TABLES.values():
+        excluded = {"DeliveryLocation", "Photo", "ValidTo"} | {c for c in spec.columns if c.startswith("Bank")}
+        assert not excluded & set(spec.columns), spec.name
+        assert spec.watermark_column == ("ValidFrom" if spec.kind == "temporal" else "LastEditedWhen")
 
 
 def test_rows_to_table_uses_the_cursor_types():
