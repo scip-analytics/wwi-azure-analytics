@@ -1,0 +1,181 @@
+{
+    "name": "pl_load_bronze",
+    "properties": {
+        "description": "Loads one ingestion run into bronze. Reads the run manifest, then appends each non-empty table folder to its bronze table. Reloading the same manifest first deletes that run's rows, so a rerun never duplicates them.",
+        "activities": [
+            {
+                "name": "ReadManifest",
+                "description": "Read _SUCCESS.json. manifestFolderPath starts with the container name, as the storage event trigger passes it (raw/_runs/load_date=.../run_id=...).",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.00:10:00",
+                    "retry": 2,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "JsonSource",
+                        "storeSettings": {
+                            "type": "AzureBlobFSReadSettings",
+                            "recursive": false,
+                            "enablePartitionDiscovery": false
+                        },
+                        "formatSettings": {
+                            "type": "JsonReadSettings"
+                        }
+                    },
+                    "dataset": {
+                        "referenceName": "ds_adls_manifest_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "fileSystem": {
+                                "value": "@first(split(pipeline().parameters.manifestFolderPath, '/'))",
+                                "type": "Expression"
+                            },
+                            "folderPath": {
+                                "value": "@join(skip(split(pipeline().parameters.manifestFolderPath, '/'), 1), '/')",
+                                "type": "Expression"
+                            },
+                            "fileName": {
+                                "value": "@pipeline().parameters.manifestFileName",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    "firstRowOnly": true
+                }
+            },
+            {
+                "name": "FilterNonEmptyTables",
+                "description": "Tables whose window had no rows are listed in the manifest without files; skip them.",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "ReadManifest",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('ReadManifest').output.firstRow.tables",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@greater(item().row_count, 0)",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "ForEachTable",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "FilterNonEmptyTables",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('FilterNonEmptyTables').output.value",
+                        "type": "Expression"
+                    },
+                    "isSequential": false,
+                    "batchCount": 4,
+                    "activities": [
+                        {
+                            "name": "CopyToBronze",
+                            "description": "Append the table folder to its bronze table. The table is created from the Parquet schema on first load. Retries cover a free serverless database that is resuming from auto-pause.",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 3,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "ParquetSource",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSReadSettings",
+                                        "recursive": false,
+                                        "wildcardFileName": "*.parquet",
+                                        "enablePartitionDiscovery": false
+                                    }
+                                },
+                                "sink": {
+                                    "type": "AzureSqlSink",
+                                    "writeBehavior": "insert",
+                                    "sqlWriterUseTableLock": false,
+                                    "tableOption": "autoCreate",
+                                    "preCopyScript": {
+                                        "value": "@concat('IF OBJECT_ID(N''', item().bronze_table, ''', N''U'') IS NOT NULL DELETE FROM ', item().bronze_table, ' WHERE _run_id = ''', activity('ReadManifest').output.firstRow.run_id, ''';')",
+                                        "type": "Expression"
+                                    },
+                                    "disableMetricsCollection": false
+                                },
+                                "enableStaging": false
+                            },
+                            "inputs": [
+                                {
+                                    "referenceName": "ds_adls_parquet",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "fileSystem": {
+                                            "value": "@first(split(pipeline().parameters.manifestFolderPath, '/'))",
+                                            "type": "Expression"
+                                        },
+                                        "folderPath": {
+                                            "value": "@item().folder",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "ds_sql_wwi_dw_table",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "schemaName": {
+                                            "value": "@first(split(item().bronze_table, '.'))",
+                                            "type": "Expression"
+                                        },
+                                        "tableName": {
+                                            "value": "@last(split(item().bronze_table, '.'))",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        "parameters": {
+            "manifestFolderPath": {
+                "type": "string"
+            },
+            "manifestFileName": {
+                "type": "string",
+                "defaultValue": "_SUCCESS.json"
+            }
+        },
+        "concurrency": 1,
+        "annotations": []
+    }
+}

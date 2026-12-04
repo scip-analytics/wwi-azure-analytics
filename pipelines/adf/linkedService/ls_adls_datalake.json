@@ -1,0 +1,11 @@
+{
+    "name": "ls_adls_datalake",
+    "properties": {
+        "description": "ADLS Gen2 landing zone. No credentials: Data Factory signs in with its system-assigned managed identity (Storage Blob Data Reader or Contributor on the account).",
+        "type": "AzureBlobFS",
+        "typeProperties": {
+            "url": "https://datalakesbjj.dfs.core.windows.net/"
+        },
+        "annotations": []
+    }
+}

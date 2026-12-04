@@ -1,0 +1,31 @@
+{
+    "name": "ds_sql_wwi_dw_table",
+    "properties": {
+        "description": "Any table in wwi_dw, chosen by schema and table name.",
+        "linkedServiceName": {
+            "referenceName": "ls_sql_wwi_dw",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "schemaName": {
+                "type": "string"
+            },
+            "tableName": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "AzureSqlTable",
+        "typeProperties": {
+            "schema": {
+                "value": "@dataset().schemaName",
+                "type": "Expression"
+            },
+            "table": {
+                "value": "@dataset().tableName",
+                "type": "Expression"
+            }
+        },
+        "schema": []
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "name": "ds_adls_parquet",
+    "properties": {
+        "description": "All Parquet part files in one landing folder (one table of one ingestion run).",
+        "linkedServiceName": {
+            "referenceName": "ls_adls_datalake",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "fileSystem": {
+                "type": "string"
+            },
+            "folderPath": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "Parquet",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "folderPath": {
+                    "value": "@dataset().folderPath",
+                    "type": "Expression"
+                },
+                "fileSystem": {
+                    "value": "@dataset().fileSystem",
+                    "type": "Expression"
+                }
+            },
+            "compressionCodec": "snappy"
+        },
+        "schema": []
+    }
+}

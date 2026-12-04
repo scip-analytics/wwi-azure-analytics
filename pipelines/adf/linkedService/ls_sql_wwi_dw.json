@@ -1,0 +1,15 @@
+{
+    "name": "ls_sql_wwi_dw",
+    "properties": {
+        "description": "Warehouse database. Data Factory signs in with its system-assigned managed identity, which is a database user in wwi_dw with rights on the bronze schema only (see pipelines/sql/setup_bronze.sql).",
+        "type": "AzureSqlDatabase",
+        "typeProperties": {
+            "server": "sql-scip-bjj.database.windows.net",
+            "database": "wwi_dw",
+            "encrypt": "mandatory",
+            "trustServerCertificate": false,
+            "authenticationType": "SystemAssignedManagedIdentity"
+        },
+        "annotations": []
+    }
+}
