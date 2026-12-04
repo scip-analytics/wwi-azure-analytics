@@ -1,0 +1,41 @@
+{
+    "name": "ds_adls_manifest_json",
+    "properties": {
+        "description": "One JSON file in ADLS, used to read an ingestion run manifest (_SUCCESS.json).",
+        "linkedServiceName": {
+            "referenceName": "ls_adls_datalake",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "fileSystem": {
+                "type": "string"
+            },
+            "folderPath": {
+                "type": "string"
+            },
+            "fileName": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "Json",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileName": {
+                    "value": "@dataset().fileName",
+                    "type": "Expression"
+                },
+                "folderPath": {
+                    "value": "@dataset().folderPath",
+                    "type": "Expression"
+                },
+                "fileSystem": {
+                    "value": "@dataset().fileSystem",
+                    "type": "Expression"
+                }
+            }
+        },
+        "schema": {}
+    }
+}

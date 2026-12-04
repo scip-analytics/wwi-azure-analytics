@@ -1,0 +1,29 @@
+{
+    "name": "tr_success_manifest",
+    "properties": {
+        "description": "Starts pl_load_bronze when an ingestion run writes its manifest. {subscriptionId} and {resourceGroup} are filled in by deploy_adf.py.",
+        "annotations": [],
+        "pipelines": [
+            {
+                "pipelineReference": {
+                    "referenceName": "pl_load_bronze",
+                    "type": "PipelineReference"
+                },
+                "parameters": {
+                    "manifestFolderPath": "@triggerBody().folderPath",
+                    "manifestFileName": "@triggerBody().fileName"
+                }
+            }
+        ],
+        "type": "BlobEventsTrigger",
+        "typeProperties": {
+            "blobPathBeginsWith": "/raw/blobs/_runs/",
+            "blobPathEndsWith": "_SUCCESS.json",
+            "ignoreEmptyBlobs": true,
+            "scope": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Storage/storageAccounts/datalakesbjj",
+            "events": [
+                "Microsoft.Storage.BlobCreated"
+            ]
+        }
+    }
+}
