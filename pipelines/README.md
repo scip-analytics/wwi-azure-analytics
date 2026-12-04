@@ -3,7 +3,7 @@
 Loads every ingestion run from the ADLS landing zone into the `bronze` schema of `wwi_dw`, as soon as the run finishes.
 
 ```
-ingestion job ── writes ──────► raw/sales_orders/load_date=…/run_id=…/part-*.parquet
+ingestion job ── writes ──────► raw/<table>/load_date=…/run_id=…/part-*.parquet
               └─ writes last ─► raw/_runs/load_date=…/run_id=…/_SUCCESS.json
                                         │  BlobCreated (Event Grid)
                                         ▼
@@ -13,7 +13,7 @@ ingestion job ── writes ──────► raw/sales_orders/load_date=…
                                               ForEachTable
                                                 └─ CopyToBronze     (Parquet folder → bronze.<table>)
                                         ▼
-                    wwi_dw.bronze.sales_orders   (append only, one row per extracted row)
+                    wwi_dw.bronze.<table>   (append only, one row per extracted row)
 ```
 
 ## Files
@@ -26,7 +26,7 @@ ingestion job ── writes ──────► raw/sales_orders/load_date=…
 | `adf/trigger/tr_success_manifest.json` | Storage event trigger on `raw/_runs/**/_SUCCESS.json`. |
 | `deploy_adf.py` | Deploys the folder above to the factory through Azure Resource Manager. |
 | `sql/setup_bronze.sql` | One-time setup in `wwi_dw`: `bronze` schema and the factory's database user. |
-| `sql/check_bronze.sql` | Checks after a load: rows per run, duplicates, column types. |
+| `sql/check_bronze.sql` | Check after a load: rows extracted vs rows in bronze, per run and table. |
 | `tests/test_pipelines.py` | Checks the definitions and the deploy script without Azure access. |
 
 The `adf/` folder uses the layout of Data Factory's Git integration, so the factory can later be connected to this folder directly.
@@ -82,7 +82,7 @@ ORDER BY clock;
 
 ## Verify
 
-Run `sql/check_bronze.sql` in `wwi_dw`. Every run should show `PASS`, and the duplicate checks should return no rows.
+Run `sql/check_bronze.sql` in `wwi_dw`. Every row should show `PASS`; failures are listed first.
 
 ## Tests
 

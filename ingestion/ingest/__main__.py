@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     from .extract import SqlSource
     from .sinks import BlobSink, LocalSink
 
-    credential = DefaultAzureCredential()
+    credential = DefaultAzureCredential(process_timeout=60)
 
     def open_db(database: str):
         return connect(settings.sql_server, database, credential, driver=settings.odbc_driver)
