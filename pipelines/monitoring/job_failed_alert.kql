@@ -1,0 +1,11 @@
+// Log search alert "Container Apps job failed" on the Log Analytics workspace law-scip-dev.
+// Fires when an execution of job-ingest or job-dbt ends with a non-zero exit code.
+// Rule: count of rows > 0, evaluated every 15 minutes over the last 15 minutes,
+// action group ag-scip-alerts (email).
+// A failed execution writes a system log line such as:
+//   Pod - job-dbt-prwitex-8g7kn has a failed container with name: job-dbt, exit code: 2, and reason: ProcessExited
+// A successful one writes "has a succeeded container ... exit code: 0" instead.
+ContainerAppSystemLogs_CL
+| where JobName_s in ("job-ingest", "job-dbt")
+| where Log_s has "has a failed container"
+| project TimeGenerated, JobName_s, ExecutionName_s, Log_s
