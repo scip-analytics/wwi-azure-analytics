@@ -1,0 +1,32 @@
+# No secrets: dbt signs in with your `az login` session (authentication: CLI).
+# dev  -> your own schema (DBT_SCHEMA, default dbt_dev) for trying changes
+# prod -> schema mart, which Power BI reads
+wwi_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: sqlserver
+      driver: "ODBC Driver 18 for SQL Server"
+      server: sql-scip-bjj.database.windows.net
+      port: 1433
+      database: wwi_dw
+      schema: "{{ env_var('DBT_SCHEMA', 'dbt_dev') }}"
+      authentication: CLI
+      encrypt: true
+      trust_cert: false
+      retries: 3
+      login_timeout: 60
+      threads: 4
+    prod:
+      type: sqlserver
+      driver: "ODBC Driver 18 for SQL Server"
+      server: sql-scip-bjj.database.windows.net
+      port: 1433
+      database: wwi_dw
+      schema: mart
+      authentication: CLI
+      encrypt: true
+      trust_cert: false
+      retries: 3
+      login_timeout: 60
+      threads: 4

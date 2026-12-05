@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Raw copies of the WWI source tables, loaded by Data Factory from the ingestion runs.
+      Append-only: every row carries _run_id, _extracted_at_utc, _window_start, _window_end
+      and _scenario_id. Temporal tables hold one row per version (ValidFrom).
+    schema: bronze
+    tables:
+      - name: sales_orders
+      - name: sales_order_lines
+      - name: sales_invoices
+      - name: sales_invoice_lines
+      - name: sales_customer_transactions
+      - name: sales_customers
+      - name: sales_customer_categories
+      - name: purchasing_purchase_orders
+      - name: purchasing_purchase_order_lines
+      - name: purchasing_supplier_transactions
+      - name: purchasing_suppliers
+      - name: warehouse_stock_item_transactions
+      - name: warehouse_stock_item_stock_groups
+      - name: warehouse_stock_items
+      - name: warehouse_stock_groups
+      - name: application_transaction_types
+
+  - name: ops
+    description: Run log and watermarks written by the ingestion job.
+    schema: ops
+    tables:
+      - name: ingest_watermark

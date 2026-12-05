@@ -111,6 +111,16 @@ Then, in order:
 
 Each run wakes the free serverless databases, which then use their monthly vCore-second allowance until they pause again. Run replay steps in batches during work sessions rather than on a frequent schedule.
 
+## Stock reference for dbt
+
+`Warehouse.StockItemHoldings` is not part of the replay, so its current state is exported once as a dbt seed:
+
+```powershell
+python -m ingest.reference
+```
+
+This writes `dbt/seeds/stock_item_reference.csv`: per stock item the quantity on hand, the opening quantity (quantity on hand minus the net of all stock movements), the last cost price and the reorder settings.
+
 ## Configuration
 
 | Variable | Default | Meaning |

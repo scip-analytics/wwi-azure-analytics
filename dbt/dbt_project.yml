@@ -1,0 +1,29 @@
+name: wwi_analytics
+version: "1.0.0"
+profile: wwi_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # Demand for days of cover: true = leave out orders that are themselves backorders.
+  # false: in WWI an original order line keeps only the shipped quantity and the backorder
+  # carries the rest (no short-picked lines on orders with a backorder), so both count.
+  demand_excludes_backorder_orders: false
+
+models:
+  wwi_analytics:
+    +materialized: table
+
+seeds:
+  wwi_analytics:
+    stock_item_reference:
+      +column_types:
+        stock_item_id: int
+        quantity_on_hand: int
+        opening_quantity: decimal(18,3)
+        last_cost_price: decimal(18,2)
+        reorder_level: int
+        target_stock_level: int

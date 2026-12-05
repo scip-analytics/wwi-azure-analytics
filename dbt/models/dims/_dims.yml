@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per day, 2013-01-01 to 2016-12-31.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_product
+    description: >
+      One row per stock item (latest version), with the opening balance and reorder
+      settings from the stock_item_reference seed. is_ledger_balance_mismatch marks the
+      items whose receipts were posted but whose stock was never updated.
+    columns:
+      - name: stock_item_id
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: One row per customer (latest version), with its category name.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_supplier
+    description: One row per supplier (latest version).
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+
+  - name: bridge_product_stock_group
+    description: Stock item to stock group, many-to-many. Totals by stock group are not additive.
+    columns:
+      - name: stock_item_stock_group_id
+        data_tests: [unique, not_null]

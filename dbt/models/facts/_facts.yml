@@ -1,0 +1,86 @@
+version: 2
+
+# Keys are tested for uniqueness: bronze is append-only, and a duplicate here would mean
+# an ingestion run was loaded twice. Links to the dimensions only warn, because a fact row
+# can arrive one replay week before the dimension version it points to.
+
+models:
+  - name: fct_sales
+    description: One row per invoice line. Revenue excl. tax, tax and gross profit by invoice date.
+    columns:
+      - name: invoice_line_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+              config:
+                severity: warn
+      - name: stock_item_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: stock_item_id
+              config:
+                severity: warn
+
+  - name: fct_orders
+    description: >
+      One row per order with its delivery. On-time rate = is_on_time / is_due, by
+      expected_delivery_date. Order backlog on a day = orders with order_date on or before
+      that day and no picking_completed_date up to that day.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+              config:
+                severity: warn
+
+  - name: fct_order_lines
+    description: >
+      One row per order line. Backorder rate = quantity on backorder orders / quantity on
+      the other orders. counts_as_demand marks the lines that feed days of cover.
+    columns:
+      - name: order_line_id
+        data_tests: [unique, not_null]
+
+  - name: fct_purchase_order_lines
+    description: >
+      One row per purchase order line. Fill rate = received_outers / ordered_outers;
+      on-time receipt rate = is_on_time / is_due, by expected_delivery_date.
+    columns:
+      - name: purchase_order_line_id
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_id
+              config:
+                severity: warn
+
+  - name: fct_supplier_spend
+    description: One row per supplier invoice. Spend excl. tax by supplier and transaction date.
+    columns:
+      - name: supplier_transaction_id
+        data_tests: [unique, not_null]
+
+  - name: fct_stock_daily
+    description: >
+      One row per stock item and day up to the as-of day: stock, stock value at the current
+      cost price, days of cover, cover band, chilled overstock and stockout risk. Leaves out
+      the items with a ledger balance mismatch.
+    columns:
+      - name: stock_item_id
+        data_tests: [not_null]
+      - name: date_day
+        data_tests: [not_null]
