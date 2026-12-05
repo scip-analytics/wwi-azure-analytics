@@ -167,7 +167,7 @@
             },
             {
                 "name": "StartDbtJob",
-                "description": "Start one execution of the Container Apps job job-dbt (dbt build --target cloud). Returns as soon as the execution is created; a failed dbt run raises the job failure alert, not a pipeline failure. Data Factory's managed identity needs Container Apps Contributor on the job.",
+                "description": "Start one execution of the Container Apps job job-dbt (dbt build --target cloud). Returns as soon as the execution is created; a failed dbt run raises the job failure alert, not a pipeline failure. Data Factory's managed identity needs Contributor on the job.",
                 "type": "WebActivity",
                 "dependsOn": [
                     {

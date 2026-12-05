@@ -48,7 +48,7 @@ The `adf/` folder uses the layout of Data Factory's Git integration, so the fact
 
 1. **Storage access.** The factory's managed identity needs *Storage Blob Data Reader* (or *Contributor*) on the storage account `datalakesbjj`.
 2. **Database access.** Open `sql/setup_bronze.sql`, set `@factory` to the Data Factory name, and run it in `wwi_dw` while signed in with Microsoft Entra. The last result set should list `CREATE TABLE` plus `ALTER`, `SELECT`, `INSERT` and `DELETE` on `bronze`.
-3. **Starting the dbt job.** The factory's managed identity needs *Container Apps Contributor* on the job `job-dbt`.
+3. **Starting the dbt job.** The factory's managed identity needs *Contributor* on the job `job-dbt` (starting a job through the REST API requires it).
 4. **Deploying account.** The account that runs the deploy creates an Event Grid subscription on the storage account, so it needs Owner or Contributor there (Owner on the resource group is enough). The script registers the `Microsoft.EventGrid` resource provider if the subscription has not yet.
 
 ## Deploy
@@ -96,6 +96,10 @@ python -m pytest pipelines/tests
 ```
 
 The tests load the definitions, check that every reference and expression points at something that exists, check that the pipeline only reads fields the ingestion manifest writes, and run the deploy script against a fake Resource Manager.
+
+## Job failure alert
+
+`monitoring/job_failed_alert.kql` is the query behind the Azure Monitor log search alert *Container Apps job failed* on `law-scip-dev`. It fires when an execution of `job-ingest` or `job-dbt` exits with a non-zero code and emails the `ag-scip-alerts` action group. Evaluation runs every 15 minutes, and system logs reach the workspace a few minutes after the execution ends, so the email arrives 5 to 20 minutes after the failure.
 
 ## Troubleshooting
 
