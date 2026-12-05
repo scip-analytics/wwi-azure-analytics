@@ -12,8 +12,11 @@ ingestion job ── writes ──────► raw/<table>/load_date=…/run_
                                               FilterNonEmptyTables  (row_count > 0)
                                               ForEachTable
                                                 └─ CopyToBronze     (Parquet folder → bronze.<table>)
+                                              StartDbtJob           (starts Container Apps job job-dbt)
                                         ▼
                     wwi_dw.bronze.<table>   (append only, one row per extracted row)
+                                        ▼
+                    job-dbt: dbt build --target cloud → wwi_dw.mart
 ```
 
 ## Files
@@ -39,12 +42,14 @@ The `adf/` folder uses the layout of Data Factory's Git integration, so the fact
 - **Tables are created on first load** from the Parquet schema (`tableOption: autoCreate`). Text columns arrive as `nvarchar(max)`; dbt staging sets the real types and widths.
 - **A paused database is retried.** The free serverless database auto-pauses, and a copy that hits it while it resumes fails instead of waiting. `CopyToBronze` retries 3 times, 60 seconds apart.
 - **One run at a time.** Pipeline concurrency is 1, so runs that arrive together are queued and loaded one after another.
+- **The marts follow every load.** After the copies, `StartDbtJob` starts one execution of `job-dbt` through Azure Resource Manager and returns at once (`turnOffAsync`). A failed dbt run shows in the job's execution history and raises the job failure alert; it does not fail the pipeline.
 
 ## One-time setup
 
 1. **Storage access.** The factory's managed identity needs *Storage Blob Data Reader* (or *Contributor*) on the storage account `datalakesbjj`.
 2. **Database access.** Open `sql/setup_bronze.sql`, set `@factory` to the Data Factory name, and run it in `wwi_dw` while signed in with Microsoft Entra. The last result set should list `CREATE TABLE` plus `ALTER`, `SELECT`, `INSERT` and `DELETE` on `bronze`.
-3. **Deploying account.** The account that runs the deploy creates an Event Grid subscription on the storage account, so it needs Owner or Contributor there (Owner on the resource group is enough). The script registers the `Microsoft.EventGrid` resource provider if the subscription has not yet.
+3. **Starting the dbt job.** The factory's managed identity needs *Container Apps Contributor* on the job `job-dbt`.
+4. **Deploying account.** The account that runs the deploy creates an Event Grid subscription on the storage account, so it needs Owner or Contributor there (Owner on the resource group is enough). The script registers the `Microsoft.EventGrid` resource provider if the subscription has not yet.
 
 ## Deploy
 

@@ -340,3 +340,16 @@ def test_token_is_cached():
 
     get = deploy_adf.token_provider(Credential())
     assert (get(), get()) == ("tok", "tok") and Credential.calls == 1
+
+
+def test_pipeline_starts_the_dbt_job_after_the_copies():
+    pipeline = definitions()[("pipeline", "pl_load_bronze")].properties
+    start = next(a for a in pipeline["activities"] if a["name"] == "StartDbtJob")
+    assert start["dependsOn"] == [{"activity": "ForEachTable", "dependencyConditions": ["Succeeded"]}]
+    props = start["typeProperties"]
+    assert props["method"] == "POST" and props["turnOffAsync"] is True
+    assert props["authentication"] == {"type": "MSI", "resource": "https://management.azure.com/"}
+    assert props["url"] == (
+        f"https://management.azure.com/subscriptions/{SUB}/resourceGroups/{RG}"
+        "/providers/Microsoft.App/jobs/job-dbt/start?api-version=2024-03-01"
+    )

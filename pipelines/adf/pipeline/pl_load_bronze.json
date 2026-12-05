@@ -1,7 +1,7 @@
 {
     "name": "pl_load_bronze",
     "properties": {
-        "description": "Loads one ingestion run into bronze. Reads the run manifest, then appends each non-empty table folder to its bronze table. Reloading the same manifest first deletes that run's rows, so a rerun never duplicates them.",
+        "description": "Loads one ingestion run into bronze, then starts the dbt job. Reads the run manifest, appends each non-empty table folder to its bronze table, and finally starts the Container Apps job job-dbt, which rebuilds the marts. Reloading the same manifest first deletes that run's rows, so a rerun never duplicates them.",
         "activities": [
             {
                 "name": "ReadManifest",
@@ -163,6 +163,40 @@
                             ]
                         }
                     ]
+                }
+            },
+            {
+                "name": "StartDbtJob",
+                "description": "Start one execution of the Container Apps job job-dbt (dbt build --target cloud). Returns as soon as the execution is created; a failed dbt run raises the job failure alert, not a pipeline failure. Data Factory's managed identity needs Container Apps Contributor on the job.",
+                "type": "WebActivity",
+                "dependsOn": [
+                    {
+                        "activity": "ForEachTable",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.00:10:00",
+                    "retry": 2,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "method": "POST",
+                    "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/jobs/job-dbt/start?api-version=2024-03-01",
+                    "body": "{}",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "turnOffAsync": true,
+                    "authentication": {
+                        "type": "MSI",
+                        "resource": "https://management.azure.com/"
+                    }
                 }
             }
         ],
