@@ -1,6 +1,7 @@
 # No secrets: dbt signs in with your `az login` session (authentication: CLI).
-# dev  -> your own schema (DBT_SCHEMA, default dbt_dev) for trying changes
-# prod -> schema mart, which Power BI reads
+# dev   -> your own schema (DBT_SCHEMA, default dbt_dev) for trying changes
+# prod  -> schema mart, which Power BI reads, run from a laptop
+# cloud -> schema mart, run by the Container Apps job with its managed identity
 wwi_analytics:
   target: dev
   outputs:
@@ -25,6 +26,21 @@ wwi_analytics:
       database: wwi_dw
       schema: mart
       authentication: CLI
+      encrypt: true
+      trust_cert: false
+      retries: 3
+      login_timeout: 60
+      threads: 4
+    cloud:
+      type: sqlserver
+      driver: "ODBC Driver 18 for SQL Server"
+      server: sql-scip-bjj.database.windows.net
+      port: 1433
+      database: wwi_dw
+      schema: mart
+      # auto = DefaultAzureCredential: picks the job's user-assigned managed identity
+      # from the AZURE_CLIENT_ID environment variable
+      authentication: auto
       encrypt: true
       trust_cert: false
       retries: 3

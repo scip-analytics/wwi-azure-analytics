@@ -1,0 +1,56 @@
+# Builds the ingest and dbt job images and pushes them to Azure Container Registry.
+# Runs on every push to main that touches ingestion/ or dbt/, and on demand.
+# Signs in to Azure with OIDC as the managed identity id-scip-github (AcrPush on crscipbjj),
+# so the repository holds no Azure secrets. az acr build is not used: ACR Tasks are not
+# available on subscriptions that run on Azure free credits.
+name: Build images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ingestion/**"
+      - "dbt/**"
+      - ".github/workflows/build-images.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  REGISTRY: crscipbjj.azurecr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ingest
+            context: ingestion
+          - image: dbt
+            context: dbt
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign in to the registry
+        run: az acr login --name crscipbjj
+
+      - name: Build and push
+        run: |
+          tag="${GITHUB_SHA::7}"
+          docker build \
+            --tag "$REGISTRY/${{ matrix.image }}:$tag" \
+            --tag "$REGISTRY/${{ matrix.image }}:latest" \
+            "${{ matrix.context }}"
+          docker push --all-tags "$REGISTRY/${{ matrix.image }}"
+          echo "Pushed $REGISTRY/${{ matrix.image }}:$tag and :latest" >> "$GITHUB_STEP_SUMMARY"

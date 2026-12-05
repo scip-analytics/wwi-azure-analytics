@@ -28,9 +28,12 @@ ops.ingest_watermark ──► util_as_of_date (the day before the replay clock)
 | Target | Schema | Use |
 |---|---|---|
 | `dev` (default) | `DBT_SCHEMA`, default `dbt_dev` | Trying changes |
-| `prod` | `mart` | What Power BI reads |
+| `prod` | `mart` | What Power BI reads, built from a laptop |
+| `cloud` | `mart` | The same, built by the Container Apps job with its managed identity (`AZURE_CLIENT_ID`) |
 
-`profiles.yml` sits in this folder and holds no secrets: dbt signs in with your `az login` session (`authentication: CLI`).
+`profiles.yml` sits in this folder and holds no secrets: locally dbt signs in with your `az login` session (`authentication: CLI`); in the job it uses the managed identity (`authentication: auto`).
+
+The `Dockerfile` builds the job image (`az acr build --registry crscipbjj --image dbt:v1 .`); the job runs `dbt build --target cloud`.
 
 ## Run
 
