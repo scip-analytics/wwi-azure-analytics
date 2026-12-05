@@ -523,3 +523,40 @@ def test_cli_requires_adls_unless_dry_run(monkeypatch):
     monkeypatch.setenv("SQL_SERVER", "srv")
     monkeypatch.delenv("ADLS_ACCOUNT", raising=False)
     assert main([]) == 2
+
+
+# --------------------------------------------------------------------------- stock reference export
+
+
+def test_reference_export_writes_the_dbt_seed(tmp_path):
+    from decimal import Decimal
+
+    from ingest.reference import DEFAULT_OUTPUT, export
+
+    class Cursor:
+        description = [
+            ("stock_item_id",), ("quantity_on_hand",), ("opening_quantity",),
+            ("last_cost_price",), ("reorder_level",), ("target_stock_level",),
+        ]
+
+        def execute(self, sql):
+            assert "Warehouse.StockItemHoldings" in sql and "Warehouse.StockItemTransactions" in sql
+
+        def fetchall(self):
+            return [(1, 10, Decimal("-5.000"), Decimal("1.50"), 3, None), (2, 0, Decimal("0.000"), Decimal("2.00"), 1, 4)]
+
+        def close(self):
+            pass
+
+    class Conn:
+        def cursor(self):
+            return Cursor()
+
+    path = tmp_path / "seeds" / "stock_item_reference.csv"
+    assert export(Conn(), path) == 2
+    assert path.read_text(encoding="utf-8").splitlines() == [
+        "stock_item_id,quantity_on_hand,opening_quantity,last_cost_price,reorder_level,target_stock_level",
+        "1,10,-5.000,1.50,3,",
+        "2,0,0.000,2.00,1,4",
+    ]
+    assert DEFAULT_OUTPUT.parts[-3:] == ("dbt", "seeds", "stock_item_reference.csv")

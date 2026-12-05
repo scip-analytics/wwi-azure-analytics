@@ -1,0 +1,3 @@
+# dbt for Azure SQL. The extras are required: pyodbc is the connection backend,
+# azure provides azure-identity for `authentication: CLI`.
+dbt-sqlserver[pyodbc,azure]==1.12.3
