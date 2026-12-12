@@ -146,11 +146,7 @@ Each folder has its own README with setup and run instructions.
 
 ## Team
 
-- **Justin Wang**: ingestion, Data Factory, dbt, Azure setup and automation
-- **Jenna [TBD]**: Power BI model and report
-- **Boya [TBD]**: [TBD: role]
-
-<!-- TBD: LinkedIn or GitHub links -->
+Built together by Justin Wang, Jenna and Boya.
 
 ## Data
 
