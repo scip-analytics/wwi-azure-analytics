@@ -222,7 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-@"
 
 # Project
 *.bacpac
@@ -230,7 +229,6 @@ _dry_run/
 dbt/target/
 dbt/dbt_packages/
 dbt/logs/
-"@ | Add-Content .gitignore
 
 __pycache__/
 .pytest_cache/
