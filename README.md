@@ -133,6 +133,7 @@ pipelines/sql/      Warehouse setup and the bronze reconciliation check
 pipelines/monitoring/  KQL query behind the job failure alert
 dbt/                dbt project: models, tests, seed, Dockerfile
 powerbi/            Power BI report and page screenshots
+sql/exploration/    Exploration and source-verification queries
 .github/workflows/  Image builds for both jobs
 ```
 
