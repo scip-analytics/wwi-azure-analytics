@@ -4,16 +4,16 @@ An event-driven analytics platform on Azure, built on Microsoft's Wide World Imp
 
 To make a static sample behave like a live business, the pipeline **replays 2016 one week per run**: an initial full load up to 2016-01-01, then 22 weekly runs through May 2016.
 
-> The Azure environment was shut down when the free credit ended in [TBD: month 2026]. The screenshots and the recording below show it running.
+> The Azure environment was shut down when the free credit ended in December 2026. The screenshots below show it running.
 
-![Overview page](powerbi/screenshots/overview.png) <!-- TBD: screenshot path -->
+![Overview page](powerbi/screenshots/overview.png)
 
 ## What the data shows
 
-- **Revenue grows every year.** January–May revenue rose from $18.9M (2013) to $20.1M (2014) and $22.7M (2015); 2016 reached [TBD]M ([TBD]% on 2015). Gross margin is about 50% and flat across customer categories.
-- **About 1 in 10 orders misses its delivery date, and nearly all of those involve 9 specific items.** The on-time delivery rate is [TBD]%. Of the orders that missed their date, [TBD]% contained at least one of 9 items whose stock ledger does not reconcile with the on-hand balance: rebuilding their history from the transactions gives a negative opening stock.
+- **Revenue grew through 2015, then held level.** January–May revenue rose from $18.9M (2013) to $20.1M (2014) and $22.7M (2015), and January–May 2016 came in at about the 2015 level. Gross margin is about 50% and flat across customer categories.
+- **About 1 in 10 orders misses its delivery date, and nearly all of those involve 9 specific items.** The on-time delivery rate is 89.6%. Of the orders that missed their date, 96.6% contained at least one of 9 items whose stock ledger does not reconcile with the on-hand balance: rebuilding their history from the transactions gives a negative opening stock.
 - **The supply side is not the source of the delays.** Suppliers deliver 100% on time and in full, and goods arrive in about 1.4 days on average against a planned lead time of about 10.
-- **Stock is far above demand.** Most items had only one or two purchase orders in over three years. Aggregate days of cover is about [TBD] days, and no item is below its lead time.
+- **Stock is far above demand.** Most items had only one or two purchase orders in over three years. Aggregate days of cover is about 3,900 days (more than ten years), and no item is below its lead time.
 
 ## Architecture
 
@@ -108,12 +108,6 @@ Two definitions matter for reading the numbers:
 | Purchasing | ![Purchasing](powerbi/screenshots/purchasing.png) |
 | Inventory | ![Inventory](powerbi/screenshots/inventory.png) |
 
-<!-- TBD: match the screenshot file names in powerbi/ -->
-
-## Demo
-
-- Pipeline run, from starting the ingest job to the dbt build: [TBD: video link]
-- Failure alert: a dbt job broken on purpose, and the email it triggered: ![Alert email](docs/images/alert-email.png) <!-- TBD -->
 
 ## Engineering notes
 
