@@ -6,7 +6,7 @@ To make a static sample behave like a live business, the pipeline **replays 2016
 
 > The Azure environment was shut down when the free credit ended in December 2026. The screenshots below show it running.
 
-![Overview page](powerbi/screenshots/overview.png)
+![Overview page](powerbi/Overview.png)
 
 ## What the data shows
 
@@ -103,10 +103,10 @@ Two definitions matter for reading the numbers:
 
 | Page | Screenshot |
 |---|---|
-| Overview | ![Overview](powerbi/screenshots/overview.png) |
-| Sales and delivery | ![Sales and delivery](powerbi/screenshots/sales-delivery.png) |
-| Purchasing | ![Purchasing](powerbi/screenshots/purchasing.png) |
-| Inventory | ![Inventory](powerbi/screenshots/inventory.png) |
+| Overview | ![Overview](powerbi/Overview.png) |
+| Sales and delivery | ![Sales and delivery](powerbi/Sales%20%26%20Delivery.png) |
+| Purchasing | ![Purchasing](powerbi/Purchasing.png) |
+| Inventory | ![Inventory](powerbi/Inventory.png) |
 
 
 ## Engineering notes
