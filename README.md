@@ -141,7 +141,7 @@ Each folder has its own README with setup and run instructions.
 
 ## Team
 
-Built together by Justin Wang, Jenna and Boya.
+Built together by Justin, Jenna and Boya.
 
 ## Data
 
